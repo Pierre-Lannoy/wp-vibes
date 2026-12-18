@@ -10,7 +10,7 @@ jQuery( document ).ready(
 				if ( '' !== data ) {
 					template += '<span class="vibes-select-trigger"><img style="width:13px;vertical-align:middle;" src="' + data + '"/>&nbsp;&nbsp;<span class="vibes-exergue">' + $( this ).attr( "placeholder" ) + '</span></span>';
 				} else {
-					template += '<span class="vibes-select-trigger">' + $( this ).attr( "placeholder" ) + '&nbsp;<img style="width:18px;vertical-align:top;" src="' + chevron + '" /></span>';
+					template += '<span class="vibes-select-trigger">' + $( this ).attr( "placeholder" ) + '&nbsp;<img style="width:18px;vertical-align:baseline;" src="' + chevron + '" /></span>';
 				}
 				template += '<div class="vibes-options"><div class="vibes-options-container">';
 				$( this ).find( "option" ).each(

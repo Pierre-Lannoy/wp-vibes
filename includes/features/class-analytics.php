@@ -245,26 +245,30 @@ class Analytics {
 	 * @since    1.0.0
 	 */
 	public function __construct( $source, $domain, $type, $site, $start, $end, $id, $reload, $extra, $authent, $country, $channel ) {
+		global $wpdb;
 		$this->source = $source;
 		$this->id     = $id;
 		$this->extra  = $extra;
 		if ( Role::LOCAL_ADMIN === Role::admin_type() ) {
 			$site = get_current_blog_id();
 		}
+		if ( 'all' !== $site ) {
+			$site = (int) $site;
+		}
 		$this->site = $site;
 		if ( 'all' !== $site ) {
-			$this->filter[]   = "site='" . $site . "'";
-			$this->previous[] = "site='" . $site . "'";
+			$this->filter[]   = $wpdb->prepare( 'site = %d', $site );
+			$this->previous[] = $wpdb->prepare( 'site = %d', $site );
+		}
+		if ( $start === $end ) {
+			$this->filter[] = $wpdb->prepare( 'timestamp = %s', $start );
+		} else {
+			$this->filter[] = $wpdb->prepare( 'timestamp >= %s AND timestamp <= %s', $start, $end );
 		}
 		if ( '' !== $domain ) {
 			$this->domain     = $domain;
-			$this->filter[]   = "id='" . $domain . "'";
-			$this->previous[] = "id='" . $domain . "'";
-		}
-		if ( $start === $end ) {
-			$this->filter[] = "timestamp='" . $start . "'";
-		} else {
-			$this->filter[] = "timestamp>='" . $start . "' and timestamp<='" . $end . "'";
+			$this->filter[]   = $wpdb->prepare( 'id = %s', $domain );
+			$this->previous[] = $wpdb->prepare( 'id = %s', $domain );
 		}
 		$this->start = $start;
 		$this->end   = $end;
@@ -283,34 +287,34 @@ class Analytics {
 			switch ( $type ) {
 				case 'domain':
 				case 'authorities':
-					$this->filter[]   = "id='" . $id . "'";
-					$this->previous[] = "id='" . $id . "'";
+					$this->filter[]   = $wpdb->prepare( 'id = %s', $id );
+					$this->previous[] = $wpdb->prepare( 'id = %s', $id );
 					break;
 				case 'authority':
 				case 'endpoints':
-					$this->filter[]   = "authority='" . $id . "'";
-					$this->previous[] = "authority='" . $id . "'";
+					$this->filter[]   = $wpdb->prepare( 'authority = %s', $id );
+					$this->previous[] = $wpdb->prepare( 'authority = %s', $id );
 					$this->subdomain  = Schema::get_authority( $this->source, $this->filter );
 					break;
 				case 'endpoint':
-					$this->filter[]   = "endpoint='" . $id . "'";
-					$this->previous[] = "endpoint='" . $id . "'";
+					$this->filter[]   = $wpdb->prepare( 'endpoint = %s', $id );
+					$this->previous[] = $wpdb->prepare( 'endpoint = %s', $id );
 					if ( 'resource' === $this->source ) {
 						$this->subdomain = Schema::get_authority( $this->source, $this->filter );
 					}
 					break;
 				default:
 					if ( 'webvital' === $this->source ) {
-						$this->filter[]   = "endpoint='" . $id . "'";
-						$this->previous[] = "endpoint='" . $id . "'";
+						$this->filter[]   = $wpdb->prepare( 'endpoint = %s', $id );
+						$this->previous[] = $wpdb->prepare( 'endpoint = %s', $id );
 					}
 					$this->type = 'summary';
 			}
 		}
 		if ( '' !== $domain && 'domain' !== $type && 'authorities' !== $type ) {
 			$this->domain     = $domain;
-			$this->filter[]   = "id='" . $domain . "'";
-			$this->previous[] = "id='" . $domain . "'";
+			$this->filter[]   = $wpdb->prepare( 'id = %s', $domain );
+			$this->previous[] = $wpdb->prepare( 'id = %s', $domain );
 		}
 		$this->timezone = Timezone::network_get();
 		$datetime       = new \DateTime( 'now', $this->timezone );

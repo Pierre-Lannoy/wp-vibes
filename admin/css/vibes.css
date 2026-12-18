@@ -1008,6 +1008,7 @@ button.btn {
 }
 
 .vibes-select-wrapper {
+	margin-top: 6px;
 	position: relative;
 	display: inline-block;
 	user-select: none;
